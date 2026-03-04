@@ -1,7 +1,10 @@
 from pylotus_rpc.methods import state
 from pylotus_rpc.methods import chain
 from pylotus_rpc.methods import net
+from pylotus_rpc.methods import f3
 from typing import Optional, List, Tuple, Dict
+
+from .types.gpbft import PowerEntry
 from .types.tip_set import Tipset
 from .types.message import Message
 from .types.cid import Cid
@@ -33,6 +36,7 @@ class LotusClient:
         self.State = self.State(connector)
         self.Chain = self.Chain(connector)
         self.Net = self.Net(connector)
+        self.F3 = self.F3(connector)
 
     class Net:
 
@@ -337,3 +341,11 @@ class LotusClient:
         def get_randomness_from_beacon(self, domain_tag: int, epoch: int, random_bytes: str, tipset: Optional[Tipset] = None) -> str:
             return state._get_randomness_from_beacon(self.connector, domain_tag, epoch, random_bytes, tipset)
 
+
+    class F3:
+
+        def __init__(self, connector: HttpJsonRpcConnector):
+            self.connector = connector
+
+        def get_power_table_by_instance(self, instance: int) -> List[PowerEntry]:
+            return f3._get_power_table_by_instance(self.connector, instance)
