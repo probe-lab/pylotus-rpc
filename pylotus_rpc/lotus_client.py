@@ -183,7 +183,10 @@ class LotusClient:
         
         def read_obj(self, cid: str) -> str:
             return chain._read_obj(self.connector, cid)
-                                   
+
+        def read_obj_bytes(self, cid: str) -> bytes:
+            return chain._read_obj_bytes(self.connector, cid)
+
 
     class State:
 
