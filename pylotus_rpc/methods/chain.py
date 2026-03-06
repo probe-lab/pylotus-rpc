@@ -511,25 +511,44 @@ def _read_obj(connector: HttpJsonRpcConnector, cid: str) -> str:
     """
     Retrieves the raw data associated with a given CID from the Filecoin blockchain.
 
-    This function sends a request to the Filecoin network to fetch the raw data (in CBOR format) 
-    represented by a specific CID (Content Identifier). The function is useful for accessing 
-    various data structures on the Filecoin blockchain, such as actor states, messages, 
+    This function sends a request to the Filecoin network to fetch the raw data (in CBOR format)
+    represented by a specific CID (Content Identifier). The function is useful for accessing
+    various data structures on the Filecoin blockchain, such as actor states, messages,
     block headers, etc.
 
     Args:
-        connector (HttpJsonRpcConnector): An instance of `HttpJsonRpcConnector` which handles 
+        connector (HttpJsonRpcConnector): An instance of `HttpJsonRpcConnector` which handles
                                           the communication with the Filecoin node via JSON-RPC.
-        cid (str): The CID (Content Identifier) of the object to be retrieved. CIDs are unique 
+        cid (str): The CID (Content Identifier) of the object to be retrieved. CIDs are unique
                    identifiers for data in the Filecoin network.
 
     Returns:
-        A string containing the raw data associated with the given CID. The data is 
-        typically in CBOR (Concise Binary Object Representation) format and may require 
+        A string containing the raw data associated with the given CID. The data is
+        typically in CBOR (Concise Binary Object Representation) format and may require
         further decoding and interpretation depending on its structure and context.
     """
     payload = _make_payload("Filecoin.ChainReadObj", Cid.format_cids_for_json([cid]))
     result = connector.execute(payload)
     return result['result']
+
+
+def _read_obj_bytes(connector: HttpJsonRpcConnector, cid: str) -> bytes:
+    """
+    Retrieves the raw CBOR bytes associated with a given CID from the Filecoin blockchain.
+
+    Identical to _read_obj but base64-decodes the result, returning the raw bytes
+    directly suitable for CBOR parsing.
+
+    Args:
+        connector (HttpJsonRpcConnector): An instance of `HttpJsonRpcConnector` which handles
+                                          the communication with the Filecoin node via JSON-RPC.
+        cid (str): The CID (Content Identifier) of the object to be retrieved.
+
+    Returns:
+        bytes: The raw CBOR-encoded bytes of the object.
+    """
+    import base64
+    return base64.b64decode(_read_obj(connector, cid))
 
 
 def _head(connector: HttpJsonRpcConnector) -> Tipset:
